@@ -17,9 +17,16 @@ from mcp import Client, StdioServerParameters
 
 ROOT = Path(__file__).resolve().parents[1]
 
-OT_KNOWLEDGE = StdioServerParameters(
+# ---- registered MCP servers ----------------------------------------------
+OT_KNOWLEDGE = StdioServerParameters(      # plant facts: devices, baselines
     command=sys.executable,
     args=["-m", "mcp_servers.ot_knowledge"],
+    cwd=str(ROOT),
+)
+
+SOC_DATA = StdioServerParameters(          # threat knowledge: ATT&CK for ICS mapping
+    command=sys.executable,
+    args=["-m", "mcp_servers.soc_data"],
     cwd=str(ROOT),
 )
 

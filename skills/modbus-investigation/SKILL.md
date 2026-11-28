@@ -55,33 +55,32 @@ Investigate only. Do not recommend or take response actions.
 - If mapping_confidence is low or low-medium, say the mapping is tentative.
 
 ## Step 5 - Attack or fault?
-
 List the evidence for each explanation. These are analyst heuristics, not proof.
 
+Rules for evidence:
+- Baseline values describe NORMAL traffic, not this alert. Use a baseline value only
+  when you compare it with an alert value (example: the alert shows header length
+  mismatches, the baseline shows 0).
+- If the alert does not say something (for example, whether the device replied with
+  exceptions), it is unknown. Put it in open_questions, not in the evidence lists.
+- A known, legitimate source IP is not evidence of a fault. A compromised HMI or IED
+  sends attacks from its real address.
+- Leave a list empty rather than fill it with weak or unrelated points.
+
 Points toward an attack:
-
 - The source is outside the OT network or not in the asset list.
-
 - Writes to addresses outside normal_write_addresses.
-
 - Reads at the protocol maximum size.
-
 - Invalid values or malformed frames repeated at a high rate.
-
 - Traffic on a pair that has no baseline.
 
 Points toward a fault or misconfiguration:
-
 - Only one device's replies change; requests stay normal.
-
 - Slow drift instead of a sudden change.
-
 - No writes at all.
-
 - A change record that a human can confirm.
 
 If the evidence fits both, say so. Do not force a conclusion.
-
 ## Output
 
 - findings: each with fact and source (alert, observed, assumed, baseline, reference, attack_map)

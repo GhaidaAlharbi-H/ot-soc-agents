@@ -32,3 +32,13 @@
   (abnormal, harmless cause) vs true positive (malicious).
 - Fix: verdict definitions in the triage prompt; abnormal activity must be 'uncertain', never
   'false_positive'. Scoring must separate missed attacks (false_positive) from escalations (uncertain).
+
+  ## FC-4: Investigator padded "evidence for fault" with invalid points (L4.2)
+- Alert: A2-length (MBAP length 27 claimed, 12 sent; HMI .3 -> IED .5)
+- Process: 6/6 skill steps followed without enforcement.
+- Failure: all three fault points were invalid: a baseline value cited as if it
+  described the alert, a legitimate source IP treated as fault evidence (compromised
+  SCADA attacks use the real HMI IP, see L1), and an irrelevant request count.
+- Cause: the skill asked for evidence on both sides; the model filled both lists.
+- Fix: Step 5 evidence rules in the skill (baseline = normal only, unknown -> open
+  question, legitimate IP is not fault evidence, empty list over weak points).

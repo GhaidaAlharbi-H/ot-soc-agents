@@ -12,6 +12,7 @@ dependencies = [
     "openai>=3.39.0",
     "pydantic>=2.14.1",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.4",
 ]
 
 [tool.uv]

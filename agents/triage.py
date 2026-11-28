@@ -1,16 +1,21 @@
 import ipaddress
 import json
 import re
+from contextlib import contextmanager
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, field_validator
 from agents.base_agent import run_agent, finalize
-from agents.tools import TOOL_SCHEMAS, TOOLS
+from core.mcp_tools import MCPToolbox, OT_KNOWLEDGE
 from core.tracing import log_event
+
+TRIAGE_TOOLS = ["get_asset", "get_baseline"]   # least privilege: only what triage needs
+
 
 class Evidence(BaseModel):
     model_config = ConfigDict(extra="forbid")
     fact: str
     source: Literal["alert", "observed", "assumed"]
+
 
 class TriageResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -36,6 +41,7 @@ class TriageResult(BaseModel):
             ipaddress.ip_address(ip)
         return v
 
+
 SYSTEM = """You are the Triage agent in an OT SOC for an electrical substation (Modbus/TCP).
 Decide whether an alert is a real attack, a false positive, or uncertain, and how severe it is.
 Rules:
@@ -57,6 +63,21 @@ FINAL = ("Give your final triage verdict as JSON, using the verdict definitions 
          "'observed' (asset or baseline facts that are observed) or 'assumed' (asset facts under assumed).")
 IP_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 
+
+@contextmanager
+def triage_tools(source="mcp"):
+    """Yield (schemas, tools_map) from the MCP server (default) or the local functions."""
+    if source == "mcp":
+        with MCPToolbox(OT_KNOWLEDGE, allow=TRIAGE_TOOLS) as box:
+            yield box.schemas, box.tools_map
+    elif source == "local":
+        from agents.tools import TOOL_SCHEMAS, TOOLS
+        schemas = [s for s in TOOL_SCHEMAS if s["function"]["name"] in TRIAGE_TOOLS]
+        yield schemas, {n: TOOLS[n] for n in TRIAGE_TOOLS}
+    else:
+        raise ValueError(f"unknown tool source: {source}")
+
+
 def looked_up_ips(messages):
     """IPs the agent actually passed to get_asset."""
     ips = set()
@@ -71,15 +92,19 @@ def looked_up_ips(messages):
                     pass
     return ips
 
-def triage(alert_text, max_steps=6):
-    run = run_agent(SYSTEM, alert_text, TOOL_SCHEMAS, TOOLS, max_steps=max_steps)
 
-    missing = sorted(set(IP_RE.findall(alert_text)) - looked_up_ips(run.messages))
-    if missing:
-        log_event("incomplete_lookup", missing=missing)
-        correction = {"role": "user", "content":
-                      f"Before concluding, look up these devices with get_asset: {', '.join(missing)}."}
-        run = run_agent(None, None, TOOL_SCHEMAS, TOOLS, max_steps=3,
-                        messages=run.messages + [correction])
+def triage(alert_text, max_steps=6, source="mcp"):
+    log_event("triage_start", tool_source=source)
+    with triage_tools(source) as (schemas, tools_map):
+        run = run_agent(SYSTEM, alert_text, schemas, tools_map, max_steps=max_steps)
 
+        missing = sorted(set(IP_RE.findall(alert_text)) - looked_up_ips(run.messages))
+        if missing:
+            log_event("incomplete_lookup", missing=missing)
+            correction = {"role": "user", "content":
+                          f"Before concluding, look up these devices with get_asset: {', '.join(missing)}."}
+            run = run_agent(None, None, schemas, tools_map, max_steps=3,
+                            messages=run.messages + [correction])
+
+    # finalize needs no tools, so the MCP server can close first
     return finalize(run, TriageResult, FINAL), run, missing

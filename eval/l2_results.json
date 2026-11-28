@@ -13,7 +13,7 @@
     "verdict_ok": true,
     "ips_ok": true,
     "lookup_corrected": true,
-    "reason": "Alert shows an abnormal burst of large\u2011quantity reads to a high\u2011criticality IED, far exceeding normal polling patterns and generating illegal\u2011address exceptions, indicating a scanning/DoS attempt."
+    "reason": "The HMI sent a burst of out\u2011of\u2011range read requests far exceeding the normal maximum quantity of 1 and received illegal data address exceptions, which are not observed in baseline traffic. This pattern indicates a malicious scan of the IED\u2019s register map, posing a high\u2011severity risk to critical protection equipment."
   },
   {
     "id": "A1-recon",
@@ -28,14 +28,14 @@
     ],
     "verdict_ok": true,
     "ips_ok": true,
-    "lookup_corrected": true,
-    "reason": "The traffic is far outside normal baseline: large read quantities, illegal addresses, and exception replies. The target is a high\u2011criticality protection relay, making this a real attack with high severity."
+    "lookup_corrected": false,
+    "reason": "The client issued bulk read requests far exceeding the normal single\u2011register reads and targeted addresses outside the IED\u2019s register map, resulting in illegal data address exceptions. This behavior is inconsistent with the baseline and indicates a probing/DoS attack on a critical protection relay."
   },
   {
     "id": "A2-length",
     "run": 1,
-    "verdict": "false_positive",
-    "severity": "low",
+    "verdict": "uncertain",
+    "severity": "high",
     "source_ips": [
       "185.175.0.3"
     ],
@@ -45,12 +45,12 @@
     "verdict_ok": false,
     "ips_ok": true,
     "lookup_corrected": true,
-    "reason": "The packet is truncated and does not match the expected 13\u2011byte Modbus read request. No abnormal writes, exception replies, or multi\u2011message packets are present, and the read addresses align with baseline behavior. This indicates a likely false positive caused by packet loss or fragmentation rather than an attack."
+    "reason": "The packet length mismatch and truncated payload are not seen in the baseline, but the traffic pattern (read requests to a critical IED) is typical of normal SCADA polling. The anomaly could indicate a malformed packet from a misconfigured client or a low\u2011level fault, but it does not match known malicious signatures. Therefore the alert is classified as uncertain and requires further investigation."
   },
   {
     "id": "A2-length",
     "run": 2,
-    "verdict": "real_attack",
+    "verdict": "uncertain",
     "severity": "high",
     "source_ips": [
       "185.175.0.3"
@@ -58,10 +58,10 @@
     "target_ips": [
       "185.175.0.5"
     ],
-    "verdict_ok": true,
+    "verdict_ok": false,
     "ips_ok": true,
     "lookup_corrected": true,
-    "reason": "The packet\u2019s length field is inconsistent with the actual payload and with the established baseline for this client\u2011server pair. Both devices are critical, and the anomaly indicates a likely attack rather than benign misconfiguration."
+    "reason": "The packet length mismatch is outside normal baseline behavior, indicating malformed traffic. However, no evidence of malicious intent or attack patterns is present, so the alert is classified as uncertain pending further investigation."
   },
   {
     "id": "A3-external",
@@ -76,8 +76,8 @@
     ],
     "verdict_ok": true,
     "ips_ok": true,
-    "lookup_corrected": true,
-    "reason": "Unauthorized Modbus write attempts to a non\u2011existent coil from an attacker device, outside normal communication patterns, targeting a high\u2011criticality IED."
+    "lookup_corrected": false,
+    "reason": "The attacker is writing to an undefined coil address on a high\u2011criticality IED, which is not part of normal traffic and indicates malicious intent."
   },
   {
     "id": "A3-external",
@@ -92,8 +92,8 @@
     ],
     "verdict_ok": true,
     "ips_ok": true,
-    "lookup_corrected": true,
-    "reason": "The traffic originates from an attacker to a high\u2011criticality protection relay, targets an invalid coil address, and such communication is absent from the normal baseline. This indicates a real attack with high severity."
+    "lookup_corrected": false,
+    "reason": "The attacker is writing to an undefined coil on a high\u2011criticality IED, with no baseline traffic, indicating malicious activity."
   },
   {
     "id": "A4-flood",
@@ -109,7 +109,7 @@
     "verdict_ok": true,
     "ips_ok": true,
     "lookup_corrected": true,
-    "reason": "The alert shows an abnormal burst of 2,512 read requests in 1 second, with packets containing up to 13 requests each, targeting address 1 with quantity 20. This is far outside the baseline of single\u2011quantity reads to addresses 13, 14, and 8 performed by the SCADA HMI every 5.09 seconds. The target is a high\u2011criticality protection relay, so the activity is likely a malicious DoS or scanning attempt."
+    "reason": "The burst of 2,512 read requests with quantity 20 and multi\u2011request packets far exceeds the normal baseline (max quantity 1, no multi\u2011message packets). Both source and target are critical control devices, making this activity indicative of a malicious reconnaissance or exploitation attempt."
   },
   {
     "id": "A4-flood",
@@ -125,13 +125,13 @@
     "verdict_ok": true,
     "ips_ok": true,
     "lookup_corrected": true,
-    "reason": "Observed traffic far exceeds normal Modbus baseline, with high request rate, large quantity, multi-request packets, targeting a critical IED; indicates malicious activity."
+    "reason": "The HMI is sending an abnormal flood of read requests with quantities far above baseline, indicating a likely scan or exploitation attempt."
   },
   {
     "id": "A5-normal",
     "run": 1,
     "verdict": "false_positive",
-    "severity": "low",
+    "severity": "high",
     "source_ips": [
       "185.175.0.3"
     ],
@@ -141,7 +141,7 @@
     "verdict_ok": true,
     "ips_ok": true,
     "lookup_corrected": true,
-    "reason": "The observed Modbus write activity matches the baseline normal behavior for these devices, with no exception replies and writes to the expected register. Therefore the alert is a false positive."
+    "reason": "The write activity matches the normal baseline for this HMI\u2011to\u2011IED pair, with no exception replies and the HMI is authorized to write to that register. No evidence of malicious activity."
   },
   {
     "id": "A5-normal",
@@ -157,6 +157,6 @@
     "verdict_ok": true,
     "ips_ok": true,
     "lookup_corrected": true,
-    "reason": "The traffic matches normal baseline rates and addresses, with no exception replies, indicating routine operation."
+    "reason": "The traffic matches normal baseline behavior for the SCADA HMI writing to register 35 on the IED. No exception replies and the write count is within normal range."
   }
 ]

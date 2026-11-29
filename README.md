@@ -1,6 +1,6 @@
 # OT-SOC Agents
 
-OT-aware multi-agent SOC assistant for Modbus alert triage (FC305 project).
+OT-aware multi-agent SOC assistant for Modbus alert triage.
 
 ## Setup
 1. Install uv: https://docs.astral.sh/uv/

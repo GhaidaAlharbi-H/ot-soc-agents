@@ -1,10 +1,13 @@
 """Safety Reviewer: deterministic policy checks on recommended actions.
 
-Rules are code, not prompt text, so they cannot be argued with or ignored.
+Rules are code, not prompt text, so they cannot be argued with or ignored
+(lesson of FC-1 to FC-4: instructions alone fail sometimes).
+review_plan checks the AI's plan; review_decisions checks the human's final choices.
 """
 from agents.contracts import POLICIES
 
 DISRUPTIVE = {"isolate_host", "local_control"}
+NEEDS_ENGINEER = {"verify_setpoint", "local_control"}
 
 
 def review_plan(advice, triage):
@@ -42,3 +45,21 @@ def review_plan(advice, triage):
             plan_warnings.append("R7: possible attack but no evidence preservation in the plan")
 
     return {"items": items, "plan_warnings": plan_warnings}
+
+
+def review_decisions(decisions, triage):
+    """Final check on what the HUMAN approved. Humans make mistakes too (FC-5)."""
+    approved = [d for d in decisions if d["decision"] == "approved"]
+    engineer_on = {d["target_ip"] for d in approved if d["action"] == "escalate_engineer"}
+    warnings = []
+
+    for d in approved:
+        if d["action"] in NEEDS_ENGINEER and d["target_ip"] not in engineer_on:
+            warnings.append(f"R8: {d['action']} on {d['target_ip']} approved without "
+                            f"escalate_engineer on that device")
+
+    if triage.verdict != "false_positive" and \
+            not any(d["action"] == "preserve_evidence" for d in approved):
+        warnings.append("R7-final: possible attack but no evidence preservation was approved")
+
+    return warnings

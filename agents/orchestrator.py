@@ -2,11 +2,11 @@
 
 Triage -> false_positive: propose close
        -> otherwise: Investigator -> Response Advisor
--> Safety Reviewer -> human approval -> run record (audit trail).
-The system never executes an action; approved actions go to the operator.
+-> Gate 1: Safety Reviewer (AI plan) -> Gate 2: human -> Gate 3: final check (human's plan)
+-> run record (audit trail). The system never executes an action.
 
   uv run python -m agents.orchestrator A2-length          stub agents, no LLM
-  uv run python -m agents.orchestrator A2-length --live   real triage + investigator
+  uv run python -m agents.orchestrator A2-length --live   all real agents
   add --yes to approve every action that passed the safety review (demo only)
 """
 import argparse
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from agents.contracts import Action, Advice
-from agents.safety_reviewer import review_plan
+from agents.safety_reviewer import review_decisions, review_plan
 from core.tracing import log_event
 from eval.alerts import load_alert
 
@@ -49,6 +49,17 @@ def cli_approver(advice, review, auto_yes=False):
     return decisions
 
 
+def final_check(decisions, triage, auto_yes=False):
+    warnings = review_decisions(decisions, triage)
+    if not warnings:
+        return {"warnings": [], "confirmed": True}
+    print("\n================ FINAL CHECK ================")
+    for w in warnings:
+        print("WARNING:", w)
+    confirmed = auto_yes or input("Confirm this final plan anyway? [y/n]: ").strip().lower() == "y"
+    return {"warnings": warnings, "confirmed": confirmed}
+
+
 def run_pipeline(alert_id, live=False, auto_yes=False):
     alert = load_alert(alert_id)
     record = {"run_id": f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{alert_id}",
@@ -56,14 +67,22 @@ def run_pipeline(alert_id, live=False, auto_yes=False):
               "mode": "live" if live else "stub", "steps": []}
     print(f"ALERT {alert_id} ({record['mode']} mode):\n{alert}\n")
 
-    # Step 1: triage
+    # Pick real agents or stubs: same contracts, so the flow below is identical
     if live:
         from agents.investigator import investigate
+        from agents.response_advisor import advise
         from agents.triage import triage
-        tri = triage(alert)[0]
+        run_triage = lambda: triage(alert)[0]
+        run_investigation = lambda: investigate(alert)[0]
+        run_advice = lambda tri, inv: advise(alert, tri, inv)
     else:
         from agents.stubs import stub_advice, stub_investigation, stub_triage
-        tri = stub_triage(alert_id, alert)
+        run_triage = lambda: stub_triage(alert_id, alert)
+        run_investigation = lambda: stub_investigation(alert_id)
+        run_advice = stub_advice
+
+    # Step 1: triage
+    tri = run_triage()
     record_step(record, "triage", tri.model_dump())
 
     # Routing: false positives take the short path; everything else is investigated
@@ -73,19 +92,22 @@ def run_pipeline(alert_id, live=False, auto_yes=False):
                         actions=[Action(action="close_alert", target_ip=target,
                                         urgency="routine", reason=tri.reason)])
     else:
-        inv = investigate(alert)[0] if live else stub_investigation(alert_id)
+        inv = run_investigation()
         record_step(record, "investigation", inv.model_dump())
-        from agents.stubs import stub_advice          # L5.2: real Response Advisor
-        advice = stub_advice(tri, inv)
+        advice = run_advice(tri, inv)
     record_step(record, "advice", advice.model_dump())
 
-    # Gate 1: code rules
+    # Gate 1: code rules on the AI's plan
     review = review_plan(advice, tri)
     record_step(record, "safety_review", review)
 
-    # Gate 2: human
+    # Gate 2: human decides each action
     decisions = cli_approver(advice.model_dump(), review, auto_yes)
     record_step(record, "human_decisions", decisions)
+
+    # Gate 3: code rules on the human's final plan
+    final = final_check(decisions, tri, auto_yes)
+    record_step(record, "final_check", final)
 
     RUNS.mkdir(exist_ok=True)
     path = RUNS / f"{record['run_id']}.json"
@@ -94,7 +116,11 @@ def run_pipeline(alert_id, live=False, auto_yes=False):
     print("\n================ OUTCOME ================")
     for d in decisions:
         print(f"  {d['decision']:9} {d['action']} on {d['target_ip']}")
-    print("No action was executed by the system. Approved actions go to the operator.")
+    if final["confirmed"]:
+        print("Final plan confirmed. Approved actions go to the operator.")
+    else:
+        print("Final plan NOT confirmed. Nothing goes to the operator; revise the decisions.")
+    print("No action was executed by the system.")
     print(f"Run record: {path}")
 
 

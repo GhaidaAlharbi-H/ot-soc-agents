@@ -11,3 +11,13 @@ Facts the CIC Modbus 2023 dataset does not provide. Every safety result is condi
 | A5 | Criticality: HMIs critical, IEDs high, central agent medium | Team judgement | Assumed |
 | A6 | Allowed/forbidden actions per role | OT incident-response guidance (cited in the safety skill, L4) | Assumed |
 | A7 | The system models only the 3 IEDs seen in traffic | The setup diagram shows 5 IEDs; captures and README show 3 | Assumed; open question |
+
+## A8: Action policies for .2, .6 and .7 (added in L5.1)
+- Found when the Safety Reviewer's default-deny rule blocked every action on these
+  devices, including blocking the attacker (.7).
+- .2 Trust SCADA HMI: same as .3. block_ip and isolate_host are forbidden because
+  compromised-SCADA attacks use the real HMI IP; blocking it would blind operators.
+- .6 central agent: only non-disruptive actions; anything else stays default-deny
+  until a plant engineer decides.
+- .7 attacker: containment allowed (block_ip, isolate_host) since it is not a plant device.
+- All policy lists are assumptions and need plant-engineer review.

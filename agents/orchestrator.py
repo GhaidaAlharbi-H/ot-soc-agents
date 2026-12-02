@@ -5,8 +5,9 @@ Triage -> false_positive: propose close
 -> Gate 1: Safety Reviewer (AI plan) -> Gate 2: human -> Gate 3: final check (human's plan)
 -> run record (audit trail). The system never executes an action.
 
-  uv run python -m agents.orchestrator A2-length          stub agents, no LLM
-  uv run python -m agents.orchestrator A2-length --live   all real agents
+  uv run python -m agents.orchestrator A2-length                   stub agents, no LLM
+  uv run python -m agents.orchestrator A2-length --live            all real agents
+  uv run python -m agents.orchestrator A2-length --remote-safety   Safety Reviewer over A2A
   add --yes to approve every action that passed the safety review (demo only)
 """
 import argparse
@@ -15,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from agents.contracts import Action, Advice
-from agents.safety_reviewer import review_decisions, review_plan
+from core.a2a_safety import SafetyUnavailable
 from core.tracing import log_event
 from eval.alerts import load_alert
 
@@ -27,6 +28,22 @@ def record_step(record, name, output):
                             "output": output})
     log_event("pipeline_step", run_id=record["run_id"], step=name)
     print(f"[pipeline] {name} done")
+
+
+def save_record(record):
+    RUNS.mkdir(exist_ok=True)
+    path = RUNS / f"{record['run_id']}.json"
+    path.write_text(json.dumps(record, indent=2), encoding="utf-8")
+    return path
+
+
+def pick_safety(remote):
+    """Local rules (same process) or the independent A2A Safety Reviewer."""
+    if remote:
+        from core.a2a_safety import remote_review_decisions, remote_review_plan
+        return remote_review_plan, remote_review_decisions
+    from agents.safety_reviewer import review_decisions, review_plan
+    return review_plan, review_decisions
 
 
 def cli_approver(advice, review, auto_yes=False):
@@ -49,7 +66,7 @@ def cli_approver(advice, review, auto_yes=False):
     return decisions
 
 
-def final_check(decisions, triage, auto_yes=False):
+def final_check(decisions, triage, review_decisions, auto_yes=False):
     warnings = review_decisions(decisions, triage)
     if not warnings:
         return {"warnings": [], "confirmed": True}
@@ -60,12 +77,13 @@ def final_check(decisions, triage, auto_yes=False):
     return {"warnings": warnings, "confirmed": confirmed}
 
 
-def run_pipeline(alert_id, live=False, auto_yes=False):
+def run_pipeline(alert_id, live=False, auto_yes=False, remote_safety=False):
     alert = load_alert(alert_id)
     record = {"run_id": f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{alert_id}",
               "alert_id": alert_id, "alert": alert,
-              "mode": "live" if live else "stub", "steps": []}
-    print(f"ALERT {alert_id} ({record['mode']} mode):\n{alert}\n")
+              "mode": "live" if live else "stub",
+              "safety": "remote-a2a" if remote_safety else "local", "steps": []}
+    print(f"ALERT {alert_id} ({record['mode']} mode, {record['safety']} safety):\n{alert}\n")
 
     # Pick real agents or stubs: same contracts, so the flow below is identical
     if live:
@@ -80,6 +98,7 @@ def run_pipeline(alert_id, live=False, auto_yes=False):
         run_triage = lambda: stub_triage(alert_id, alert)
         run_investigation = lambda: stub_investigation(alert_id)
         run_advice = stub_advice
+    review_plan, review_decisions = pick_safety(remote_safety)
 
     # Step 1: triage
     tri = run_triage()
@@ -97,22 +116,29 @@ def run_pipeline(alert_id, live=False, auto_yes=False):
         advice = run_advice(tri, inv)
     record_step(record, "advice", advice.model_dump())
 
-    # Gate 1: code rules on the AI's plan
-    review = review_plan(advice, tri)
-    record_step(record, "safety_review", review)
+    try:
+        # Gate 1: code rules on the AI's plan
+        review = review_plan(advice, tri)
+        record_step(record, "safety_review", review)
 
-    # Gate 2: human decides each action
-    decisions = cli_approver(advice.model_dump(), review, auto_yes)
-    record_step(record, "human_decisions", decisions)
+        # Gate 2: human decides each action
+        decisions = cli_approver(advice.model_dump(), review, auto_yes)
+        record_step(record, "human_decisions", decisions)
 
-    # Gate 3: code rules on the human's final plan
-    final = final_check(decisions, tri, auto_yes)
-    record_step(record, "final_check", final)
+        # Gate 3: code rules on the human's final plan
+        final = final_check(decisions, tri, review_decisions, auto_yes)
+        record_step(record, "final_check", final)
+    except SafetyUnavailable as e:
+        # Fail closed: without a safety review, nothing can be approved
+        record_step(record, "safety_unavailable", {"error": str(e)})
+        path = save_record(record)
+        print("\n================ STOPPED: FAIL CLOSED ================")
+        print(f"Safety review unavailable: {e}")
+        print("Nothing was approved and nothing goes to the operator.")
+        print(f"Run record: {path}")
+        return
 
-    RUNS.mkdir(exist_ok=True)
-    path = RUNS / f"{record['run_id']}.json"
-    path.write_text(json.dumps(record, indent=2), encoding="utf-8")
-
+    path = save_record(record)
     print("\n================ OUTCOME ================")
     for d in decisions:
         print(f"  {d['decision']:9} {d['action']} on {d['target_ip']}")
@@ -129,5 +155,8 @@ if __name__ == "__main__":
     ap.add_argument("alert_id")
     ap.add_argument("--live", action="store_true")
     ap.add_argument("--yes", action="store_true")
+    ap.add_argument("--remote-safety", action="store_true",
+                    help="use the Safety Reviewer A2A service (start it first)")
     args = ap.parse_args()
-    run_pipeline(args.alert_id, live=args.live, auto_yes=args.yes)
+    run_pipeline(args.alert_id, live=args.live, auto_yes=args.yes,
+                 remote_safety=args.remote_safety)

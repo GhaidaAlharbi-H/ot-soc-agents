@@ -15,4 +15,5 @@ data/raw/
 data/processed/
 *.pcap
 *.pcapng
-logs/*.jsonlruns/
+logs/
+runs/

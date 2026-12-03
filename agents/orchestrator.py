@@ -8,7 +8,10 @@ Triage -> false_positive: propose close
   uv run python -m agents.orchestrator A2-length                   stub agents, no LLM
   uv run python -m agents.orchestrator A2-length --live            all real agents
   uv run python -m agents.orchestrator A2-length --remote-safety   Safety Reviewer over A2A
+  uv run python -m agents.orchestrator D002-5-153240 --alerts data/processed/alerts_substation-1.json
+                                                                   a DETECTED alert (Phase A)
   add --yes to approve every action that passed the safety review (demo only)
+Every run ends by closing a case in cases/<run_id>/ (Phase B).
 """
 import argparse
 import json
@@ -17,6 +20,7 @@ from pathlib import Path
 
 from agents.contracts import Action, Advice
 from core.a2a_safety import SafetyUnavailable
+from core.case import build_case
 from core.tracing import log_event
 from eval.alerts import load_alert
 
@@ -77,12 +81,24 @@ def final_check(decisions, triage, review_decisions, auto_yes=False):
     return {"warnings": warnings, "confirmed": confirmed}
 
 
-def run_pipeline(alert_id, live=False, auto_yes=False, remote_safety=False):
-    alert = load_alert(alert_id)
+def load_detected(alert_id, alerts_file):
+    alerts = json.loads(Path(alerts_file).read_text(encoding="utf-8"))
+    found = next((a for a in alerts if a["alert_id"] == alert_id), None)
+    if found is None:
+        raise SystemExit(f"alert {alert_id} not in {alerts_file}; ids: {[a['alert_id'] for a in alerts][:10]} ...")
+    return found
+
+
+def run_pipeline(alert_id, live=False, auto_yes=False, remote_safety=False, alerts_file=None):
+    detection = load_detected(alert_id, alerts_file) if alerts_file else None
+    alert = detection["text"] if detection else load_alert(alert_id)
     record = {"run_id": f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{alert_id}",
               "alert_id": alert_id, "alert": alert,
               "mode": "live" if live else "stub",
               "safety": "remote-a2a" if remote_safety else "local", "steps": []}
+    if detection:
+        record["detection"] = {k: v for k, v in detection.items() if k != "text"}
+        record["alerts_file"] = str(Path(alerts_file))
     print(f"ALERT {alert_id} ({record['mode']} mode, {record['safety']} safety):\n{alert}\n")
 
     # Pick real agents or stubs: same contracts, so the flow below is identical
@@ -136,6 +152,7 @@ def run_pipeline(alert_id, live=False, auto_yes=False, remote_safety=False):
         print(f"Safety review unavailable: {e}")
         print("Nothing was approved and nothing goes to the operator.")
         print(f"Run record: {path}")
+        print(f"Case closed: {build_case(record, path)}")
         return
 
     path = save_record(record)
@@ -148,6 +165,7 @@ def run_pipeline(alert_id, live=False, auto_yes=False, remote_safety=False):
         print("Final plan NOT confirmed. Nothing goes to the operator; revise the decisions.")
     print("No action was executed by the system.")
     print(f"Run record: {path}")
+    print(f"Case closed: {build_case(record, path)}  (case_report.md, custody.log)")
 
 
 if __name__ == "__main__":
@@ -157,6 +175,7 @@ if __name__ == "__main__":
     ap.add_argument("--yes", action="store_true")
     ap.add_argument("--remote-safety", action="store_true",
                     help="use the Safety Reviewer A2A service (start it first)")
+    ap.add_argument("--alerts", help="alerts file from detection.detect (for D... alert ids)")
     args = ap.parse_args()
     run_pipeline(args.alert_id, live=args.live, auto_yes=args.yes,
-                 remote_safety=args.remote_safety)
+                 remote_safety=args.remote_safety, alerts_file=args.alerts)

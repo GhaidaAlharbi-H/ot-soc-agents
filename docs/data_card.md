@@ -88,3 +88,8 @@
 - external is thin: almost all records are on 1 Feb 2023 (131k rows, mostly brute force); other days have 1-10 rows.
 - Packet fingerprints (15 Mar): payload injection = valid frame + 5 extra bytes; length manipulation = header length 27 vs 12 bytes sent; frame stacking = 5 requests in one 60-byte packet.
 - Attack-to-ATT&CK v20.0 mapping: mcp_servers/attack_map.csv
+
+
+- substation-0.pcap (compromised-scada folder): 164 packets over 3.7 min on 23 Mar 2023;
+  only ARP, IGMP and TCP 1099 (Java RMI) between IED .4 and the central agent .6.
+  No Modbus traffic, so it is excluded from detection training and testing.

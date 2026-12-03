@@ -68,6 +68,11 @@ def incidents(flagged: pd.DataFrame):
         yield client, server, pd.DataFrame(group)
 
 
+def count(k, one, many=None):
+    """3 -> '3 packets', 1 -> '1 packet'"""
+    return f"{k} {one if k == 1 else (many or one + 's')}"
+
+
 def utc(epoch) -> str:
     return datetime.fromtimestamp(int(epoch), timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
@@ -81,23 +86,23 @@ def make_alert(n, client, server, g, model_name):
     secs = int(end - start)
     per10 = max(secs // WINDOW_S, 1)
     parts = [f"Between {utc(start)} and {utc(end)} ({secs} s), {client} sent "
-             f"{tot['req_frames']} Modbus requests to {server} "
+             f"{count(tot['req_frames'], 'Modbus request')} to {server} "
              f"(normal: about {NORMAL['req_frames'] * per10} in {secs} s)"]
     if tot["writes"]:
-        parts.append(f"{tot['writes']} write requests (normal: about 0)")
+        parts.append(f"{count(tot['writes'], 'write request')} (normal: about 0)")
     if tot["exceptions"]:
-        parts.append(f"{tot['exceptions']} exception replies from {server} (normal: 0)")
+        parts.append(f"{count(tot['exceptions'], 'exception reply', 'exception replies')} from {server} (normal: 0)")
     if max_qty > 1:
         parts.append(f"a read of {max_qty} items in one request (normal: 1)")
     if addrs > 4:
         parts.append(f"{addrs} different addresses in one 10 s window (normal: about 3)")
     if tot["multi_frame_pkts"]:
-        parts.append(f"{tot['multi_frame_pkts']} packets carrying several Modbus frames (normal: 0)")
+        parts.append(f"{count(tot['multi_frame_pkts'], 'packet')} carrying several Modbus frames (normal: 0)")
     if tot["len_mismatch_pkts"]:
-        parts.append(f"{tot['len_mismatch_pkts']} packets whose MBAP length field does not match "
+        parts.append(f"{count(tot['len_mismatch_pkts'], 'packet')} whose MBAP length field does not match "
                      f"the bytes sent (normal: 0)")
     if tot["undecoded_pkts"]:
-        parts.append(f"{tot['undecoded_pkts']} packets that could not be decoded as Modbus (normal: 0)")
+        parts.append(f"{count(tot['undecoded_pkts'], 'packet')} that could not be decoded as Modbus (normal: 0)")
     text = "Alert: " + parts[0] + (", with " + "; ".join(parts[1:]) if len(parts) > 1 else "") + "."
     source = "ML + rules" if g["ml_flag"].any() and g["rules_flag"].any() else \
              ("ML only" if g["ml_flag"].any() else "rules only")
@@ -114,7 +119,12 @@ def make_alert(n, client, server, g, model_name):
     }
 
 
-def detect(windows: pd.DataFrame, out_path: Path) -> list:
+def priority(alert) -> tuple:
+    """Queue order: more rules fired, higher ML score, longer incident first."""
+    return (len(alert["rules_fired"]), alert["ml_score"], len(alert["windows"]))
+
+
+def detect(windows: pd.DataFrame, out_path: Path, show: int = 3) -> list:
     scored, model_name = score(windows)
     flagged = scored[scored["flagged"]]
     groups = sorted(incidents(flagged), key=lambda x: x[2]["window"].min()) if len(flagged) else []
@@ -123,7 +133,7 @@ def detect(windows: pd.DataFrame, out_path: Path) -> list:
     print(f"{len(scored)} windows scored -> {len(flagged)} flagged "
           f"(ML {int(scored['ml_flag'].sum())}, rules {int(scored['rules_flag'].sum())}) "
           f"-> {len(alerts)} alerts -> {out_path.relative_to(ROOT)}")
-    for a in alerts[:3]:
+    for a in alerts[:show]:
         print(f"\n[{a['alert_id']}] {a['text']}")
     return alerts
 

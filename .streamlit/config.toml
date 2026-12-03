@@ -1,0 +1,16 @@
+# OT SOC console theme: control-room grey; colour only means a state (see ui/look.py)
+[theme]
+base = "dark"
+primaryColor = "#5aa9e6"
+backgroundColor = "#1c2024"
+secondaryBackgroundColor = "#24292e"
+textColor = "#dde3e8"
+borderColor = "#3a424a"
+baseRadius = "small"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

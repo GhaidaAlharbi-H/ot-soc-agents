@@ -150,6 +150,8 @@ def response_timeline(record):
             text = f"Final check: {len(o['warnings'])} warnings, plan {'confirmed' if o['confirmed'] else 'NOT confirmed'}"
         elif name == "safety_unavailable":
             text = "Safety Reviewer unreachable: FAIL CLOSED, nothing approved"
+        elif name == "agent_error":
+            text = f"Agent error: FAIL CLOSED, nothing approved ({o['error'][:120]})"
         else:
             text = name
         rows.append({"utc": s["at"][:19] + "Z", "event": text})
@@ -177,8 +179,9 @@ def build_case(record: dict, record_path: Path) -> Path:
     shutil.copy2(record_path, case_dir / "run_record.json")
 
     tri, inv, final = step(record, "triage"), step(record, "investigation"), step(record, "final_check")
-    unavailable = step(record, "safety_unavailable")
+    unavailable, agent_error = step(record, "safety_unavailable"), step(record, "agent_error")
     outcome = ("FAIL CLOSED (safety review unavailable)" if unavailable else
+               "FAIL CLOSED (agent error, nothing approved)" if agent_error else
                "plan confirmed, handed to operator" if final and final["output"]["confirmed"] else
                "plan NOT confirmed")
     evidence = verify(evidence_items(record) + [("run record", case_dir / "run_record.json", None, None)])

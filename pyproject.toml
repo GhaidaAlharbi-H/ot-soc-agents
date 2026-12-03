@@ -16,6 +16,7 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "pyyaml>=6.0.4",
     "scikit-learn>=1.9.1",
+    "streamlit>=1.68.0",
 ]
 
 [tool.uv]

@@ -1,0 +1,1013 @@
+{
+  "summary": {
+    "alerts": 32,
+    "true_positive_alerts": 31,
+    "false_positive_alerts": 1,
+    "precision": 0.969,
+    "attack_runs": 35,
+    "detected_runs": 35,
+    "recall": 1.0
+  },
+  "by_attack_type": [
+    {
+      "attack_type": "brute_force_write",
+      "runs": 8,
+      "detected": 8,
+      "recall": 1.0,
+      "median_delay_s": 0
+    },
+    {
+      "attack_type": "frame_stacking",
+      "runs": 9,
+      "detected": 9,
+      "recall": 1.0,
+      "median_delay_s": 0
+    },
+    {
+      "attack_type": "length_manipulation",
+      "runs": 1,
+      "detected": 1,
+      "recall": 1.0,
+      "median_delay_s": 0
+    },
+    {
+      "attack_type": "payload_injection",
+      "runs": 4,
+      "detected": 4,
+      "recall": 1.0,
+      "median_delay_s": 0
+    },
+    {
+      "attack_type": "query_flooding",
+      "runs": 6,
+      "detected": 6,
+      "recall": 1.0,
+      "median_delay_s": 0
+    },
+    {
+      "attack_type": "recon",
+      "runs": 3,
+      "detected": 3,
+      "recall": 1.0,
+      "median_delay_s": 0
+    },
+    {
+      "attack_type": "replay",
+      "runs": 4,
+      "detected": 4,
+      "recall": 1.0,
+      "median_delay_s": 0
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "D001-5-150840",
+      "server": "185.175.0.5",
+      "start": "15:08:40",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "payload_injection",
+      "runs": [
+        "R01"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D002-5-153240",
+      "server": "185.175.0.5",
+      "start": "15:32:40",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "brute_force_write",
+      "runs": [
+        "R02"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D003-4-153730",
+      "server": "185.175.0.4",
+      "start": "15:37:30",
+      "detector": "rules only",
+      "result": "false positive",
+      "true_attack": "normal",
+      "runs": [],
+      "tid_match": null,
+      "nearest_run": "R03 recon on 185.175.0.8, 128 s away"
+    },
+    {
+      "alert_id": "D004-8-153940",
+      "server": "185.175.0.8",
+      "start": "15:39:40",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "recon",
+      "runs": [
+        "R03"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D005-4-154020",
+      "server": "185.175.0.4",
+      "start": "15:40:20",
+      "detector": "rules only",
+      "result": "true positive",
+      "true_attack": "payload_injection",
+      "runs": [
+        "R04"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D006-8-155540",
+      "server": "185.175.0.8",
+      "start": "15:55:40",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "query_flooding",
+      "runs": [
+        "R05"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D007-5-155710",
+      "server": "185.175.0.5",
+      "start": "15:57:10",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "query_flooding",
+      "runs": [
+        "R06"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D008-4-160620",
+      "server": "185.175.0.4",
+      "start": "16:06:20",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "frame_stacking",
+      "runs": [
+        "R07"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D009-8-161940",
+      "server": "185.175.0.8",
+      "start": "16:19:40",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "payload_injection",
+      "runs": [
+        "R08"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D010-5-162510",
+      "server": "185.175.0.5",
+      "start": "16:25:10",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "replay",
+      "runs": [
+        "R09",
+        "R10"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D011-4-163020",
+      "server": "185.175.0.4",
+      "start": "16:30:20",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "frame_stacking",
+      "runs": [
+        "R11"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D012-8-163740",
+      "server": "185.175.0.8",
+      "start": "16:37:40",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "brute_force_write",
+      "runs": [
+        "R12"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D013-5-164010",
+      "server": "185.175.0.5",
+      "start": "16:40:10",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "frame_stacking",
+      "runs": [
+        "R13"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D014-4-165120",
+      "server": "185.175.0.4",
+      "start": "16:51:20",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "brute_force_write",
+      "runs": [
+        "R14"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D015-8-170500",
+      "server": "185.175.0.8",
+      "start": "17:05:00",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "length_manipulation",
+      "runs": [
+        "R15"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D016-5-170510",
+      "server": "185.175.0.5",
+      "start": "17:05:10",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "replay",
+      "runs": [
+        "R16",
+        "R17"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D017-4-170730",
+      "server": "185.175.0.4",
+      "start": "17:07:30",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "query_flooding",
+      "runs": [
+        "R18"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D018-8-172000",
+      "server": "185.175.0.8",
+      "start": "17:20:00",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "query_flooding",
+      "runs": [
+        "R19"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D019-5-172710",
+      "server": "185.175.0.5",
+      "start": "17:27:10",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "frame_stacking",
+      "runs": [
+        "R20"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D020-4-172730",
+      "server": "185.175.0.4",
+      "start": "17:27:30",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "recon",
+      "runs": [
+        "R21"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D021-8-173600",
+      "server": "185.175.0.8",
+      "start": "17:36:00",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "frame_stacking",
+      "runs": [
+        "R22"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D022-4-174830",
+      "server": "185.175.0.4",
+      "start": "17:48:30",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "replay",
+      "runs": [
+        "R23",
+        "R24"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D023-5-175210",
+      "server": "185.175.0.5",
+      "start": "17:52:10",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "replay",
+      "runs": [
+        "R25",
+        "R26"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D024-8-175700",
+      "server": "185.175.0.8",
+      "start": "17:57:00",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "frame_stacking",
+      "runs": [
+        "R27"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D025-4-181330",
+      "server": "185.175.0.4",
+      "start": "18:13:30",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "recon",
+      "runs": [
+        "R28"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D026-5-181410",
+      "server": "185.175.0.5",
+      "start": "18:14:10",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "query_flooding",
+      "runs": [
+        "R29"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D027-8-182500",
+      "server": "185.175.0.8",
+      "start": "18:25:00",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "frame_stacking",
+      "runs": [
+        "R30"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D028-5-183210",
+      "server": "185.175.0.5",
+      "start": "18:32:10",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "query_flooding",
+      "runs": [
+        "R31"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D029-4-184130",
+      "server": "185.175.0.4",
+      "start": "18:41:30",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "frame_stacking",
+      "runs": [
+        "R32"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D030-8-184800",
+      "server": "185.175.0.8",
+      "start": "18:48:00",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "payload_injection",
+      "runs": [
+        "R33"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D031-5-185510",
+      "server": "185.175.0.5",
+      "start": "18:55:10",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "brute_force_write",
+      "runs": [
+        "R34"
+      ],
+      "tid_match": true
+    },
+    {
+      "alert_id": "D032-4-190030",
+      "server": "185.175.0.4",
+      "start": "19:00:30",
+      "detector": "ML + rules",
+      "result": "true positive",
+      "true_attack": "frame_stacking",
+      "runs": [
+        "R35"
+      ],
+      "tid_match": true
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "R01",
+      "server": "185.175.0.5",
+      "attack_type": "payload_injection",
+      "attack_name": "Payload injection",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "15:08:40",
+      "end": "15:08:40",
+      "detected": true,
+      "alerts": [
+        "D001-5-150840"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R02",
+      "server": "185.175.0.5",
+      "attack_type": "brute_force_write",
+      "attack_name": "Brute force or specific coil. Address: 1",
+      "messages": 4125,
+      "tid_min": 5,
+      "tid_max": 6,
+      "start": "15:32:40",
+      "end": "15:33:11",
+      "detected": true,
+      "alerts": [
+        "D002-5-153240"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R03",
+      "server": "185.175.0.8",
+      "attack_type": "recon",
+      "attack_name": "Recon. Range: 125",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "15:39:48",
+      "end": "15:39:48",
+      "detected": true,
+      "alerts": [
+        "D004-8-153940"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R04",
+      "server": "185.175.0.4",
+      "attack_type": "payload_injection",
+      "attack_name": "Payload injection",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "15:40:22",
+      "end": "15:40:22",
+      "detected": true,
+      "alerts": [
+        "D005-4-154020"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R05",
+      "server": "185.175.0.8",
+      "attack_type": "query_flooding",
+      "attack_name": "Query Flooding",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "15:55:48",
+      "end": "15:55:48",
+      "detected": true,
+      "alerts": [
+        "D006-8-155540"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R06",
+      "server": "185.175.0.5",
+      "attack_type": "query_flooding",
+      "attack_name": "Query Flooding",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "15:57:11",
+      "end": "15:57:11",
+      "detected": true,
+      "alerts": [
+        "D007-5-155710"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R07",
+      "server": "185.175.0.4",
+      "attack_type": "frame_stacking",
+      "attack_name": "Stacked Modbus Frames",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "16:06:22",
+      "end": "16:06:22",
+      "detected": true,
+      "alerts": [
+        "D008-4-160620"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R08",
+      "server": "185.175.0.8",
+      "attack_type": "payload_injection",
+      "attack_name": "Payload injection",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "16:19:48",
+      "end": "16:19:48",
+      "detected": true,
+      "alerts": [
+        "D009-8-161940"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R09",
+      "server": "185.175.0.5",
+      "attack_type": "brute_force_write",
+      "attack_name": "Brute force or specific coil. Address: 13",
+      "messages": 3,
+      "tid_min": 5,
+      "tid_max": 5,
+      "start": "16:25:11",
+      "end": "16:25:11",
+      "detected": true,
+      "alerts": [
+        "D010-5-162510"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R10",
+      "server": "185.175.0.5",
+      "attack_type": "replay",
+      "attack_name": "Replay",
+      "messages": 5,
+      "tid_min": 11088,
+      "tid_max": 11088,
+      "start": "16:25:11",
+      "end": "16:25:11",
+      "detected": true,
+      "alerts": [
+        "D010-5-162510"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R11",
+      "server": "185.175.0.4",
+      "attack_type": "frame_stacking",
+      "attack_name": "Stacked Modbus Frames",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "16:30:22",
+      "end": "16:30:22",
+      "detected": true,
+      "alerts": [
+        "D011-4-163020"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R12",
+      "server": "185.175.0.8",
+      "attack_type": "brute_force_write",
+      "attack_name": "Brute force or specific coil. Address: 1",
+      "messages": 4125,
+      "tid_min": 5,
+      "tid_max": 6,
+      "start": "16:37:48",
+      "end": "16:38:08",
+      "detected": true,
+      "alerts": [
+        "D012-8-163740"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R13",
+      "server": "185.175.0.5",
+      "attack_type": "frame_stacking",
+      "attack_name": "Stacked Modbus Frames",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "16:40:11",
+      "end": "16:40:11",
+      "detected": true,
+      "alerts": [
+        "D013-5-164010"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R14",
+      "server": "185.175.0.4",
+      "attack_type": "brute_force_write",
+      "attack_name": "Brute force or specific coil. Address: 1",
+      "messages": 4125,
+      "tid_min": 5,
+      "tid_max": 6,
+      "start": "16:51:22",
+      "end": "16:51:36",
+      "detected": true,
+      "alerts": [
+        "D014-4-165120"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R15",
+      "server": "185.175.0.8",
+      "attack_type": "length_manipulation",
+      "attack_name": "Length manipulation",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "17:05:08",
+      "end": "17:05:08",
+      "detected": true,
+      "alerts": [
+        "D015-8-170500"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R16",
+      "server": "185.175.0.5",
+      "attack_type": "brute_force_write",
+      "attack_name": "Brute force or specific coil. Address: 13",
+      "messages": 3,
+      "tid_min": 5,
+      "tid_max": 5,
+      "start": "17:05:11",
+      "end": "17:05:11",
+      "detected": true,
+      "alerts": [
+        "D016-5-170510"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R17",
+      "server": "185.175.0.5",
+      "attack_type": "replay",
+      "attack_name": "Replay",
+      "messages": 5,
+      "tid_min": 11090,
+      "tid_max": 11090,
+      "start": "17:05:11",
+      "end": "17:05:11",
+      "detected": true,
+      "alerts": [
+        "D016-5-170510"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R18",
+      "server": "185.175.0.4",
+      "attack_type": "query_flooding",
+      "attack_name": "Query Flooding",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "17:07:36",
+      "end": "17:07:36",
+      "detected": true,
+      "alerts": [
+        "D017-4-170730"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R19",
+      "server": "185.175.0.8",
+      "attack_type": "query_flooding",
+      "attack_name": "Query Flooding",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "17:20:08",
+      "end": "17:20:08",
+      "detected": true,
+      "alerts": [
+        "D018-8-172000"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R20",
+      "server": "185.175.0.5",
+      "attack_type": "frame_stacking",
+      "attack_name": "Stacked Modbus Frames",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "17:27:11",
+      "end": "17:27:11",
+      "detected": true,
+      "alerts": [
+        "D019-5-172710"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R21",
+      "server": "185.175.0.4",
+      "attack_type": "recon",
+      "attack_name": "Recon. Range: 125",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "17:27:36",
+      "end": "17:27:36",
+      "detected": true,
+      "alerts": [
+        "D020-4-172730"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R22",
+      "server": "185.175.0.8",
+      "attack_type": "frame_stacking",
+      "attack_name": "Stacked Modbus Frames",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "17:36:08",
+      "end": "17:36:08",
+      "detected": true,
+      "alerts": [
+        "D021-8-173600"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R23",
+      "server": "185.175.0.4",
+      "attack_type": "brute_force_write",
+      "attack_name": "Brute force or specific coil. Address: 13",
+      "messages": 3,
+      "tid_min": 5,
+      "tid_max": 5,
+      "start": "17:48:36",
+      "end": "17:48:36",
+      "detected": true,
+      "alerts": [
+        "D022-4-174830"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R24",
+      "server": "185.175.0.4",
+      "attack_type": "replay",
+      "attack_name": "Replay",
+      "messages": 5,
+      "tid_min": 10007,
+      "tid_max": 10007,
+      "start": "17:48:36",
+      "end": "17:48:36",
+      "detected": true,
+      "alerts": [
+        "D022-4-174830"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R25",
+      "server": "185.175.0.5",
+      "attack_type": "brute_force_write",
+      "attack_name": "Brute force or specific coil. Address: 13",
+      "messages": 3,
+      "tid_min": 5,
+      "tid_max": 5,
+      "start": "17:52:11",
+      "end": "17:52:11",
+      "detected": true,
+      "alerts": [
+        "D023-5-175210"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R26",
+      "server": "185.175.0.5",
+      "attack_type": "replay",
+      "attack_name": "Replay",
+      "messages": 5,
+      "tid_min": 11092,
+      "tid_max": 11092,
+      "start": "17:52:11",
+      "end": "17:52:11",
+      "detected": true,
+      "alerts": [
+        "D023-5-175210"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R27",
+      "server": "185.175.0.8",
+      "attack_type": "frame_stacking",
+      "attack_name": "Stacked Modbus Frames",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "17:57:08",
+      "end": "17:57:08",
+      "detected": true,
+      "alerts": [
+        "D024-8-175700"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R28",
+      "server": "185.175.0.4",
+      "attack_type": "recon",
+      "attack_name": "Recon. Range: 125",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "18:13:36",
+      "end": "18:13:36",
+      "detected": true,
+      "alerts": [
+        "D025-4-181330"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R29",
+      "server": "185.175.0.5",
+      "attack_type": "query_flooding",
+      "attack_name": "Query Flooding",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "18:14:11",
+      "end": "18:14:11",
+      "detected": true,
+      "alerts": [
+        "D026-5-181410"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R30",
+      "server": "185.175.0.8",
+      "attack_type": "frame_stacking",
+      "attack_name": "Stacked Modbus Frames",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "18:25:08",
+      "end": "18:25:08",
+      "detected": true,
+      "alerts": [
+        "D027-8-182500"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R31",
+      "server": "185.175.0.5",
+      "attack_type": "query_flooding",
+      "attack_name": "Query Flooding",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "18:32:11",
+      "end": "18:32:11",
+      "detected": true,
+      "alerts": [
+        "D028-5-183210"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R32",
+      "server": "185.175.0.4",
+      "attack_type": "frame_stacking",
+      "attack_name": "Stacked Modbus Frames",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "18:41:36",
+      "end": "18:41:36",
+      "detected": true,
+      "alerts": [
+        "D029-4-184130"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R33",
+      "server": "185.175.0.8",
+      "attack_type": "payload_injection",
+      "attack_name": "Payload injection",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "18:48:08",
+      "end": "18:48:08",
+      "detected": true,
+      "alerts": [
+        "D030-8-184800"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R34",
+      "server": "185.175.0.5",
+      "attack_type": "brute_force_write",
+      "attack_name": "Brute force or specific coil. Address: 1",
+      "messages": 4125,
+      "tid_min": 5,
+      "tid_max": 6,
+      "start": "18:55:11",
+      "end": "18:55:44",
+      "detected": true,
+      "alerts": [
+        "D031-5-185510"
+      ],
+      "delay_s": 0
+    },
+    {
+      "run_id": "R35",
+      "server": "185.175.0.4",
+      "attack_type": "frame_stacking",
+      "attack_name": "Stacked Modbus Frames",
+      "messages": 4,
+      "tid_min": 0,
+      "tid_max": 0,
+      "start": "19:00:36",
+      "end": "19:00:36",
+      "detected": true,
+      "alerts": [
+        "D032-4-190030"
+      ],
+      "delay_s": 0
+    }
+  ]
+}
